@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Algebra Lab: Producto Tensorial & Operadores de Dirac</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax para renderizado de LaTeX -->
+    <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        .math-scroll {
+            overflow-x: auto;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">
+                <i class="fa-solid fa-calculator text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-xl text-white tracking-wide">Quantum Algebra Lab</h1>
+                <p class="text-xs text-slate-400">Calculadora Interactiva de Producto Tensorial & Notación de Dirac - Mgter. Ing. Gustavo Lazarte</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-300 text-xs font-mono font-semibold rounded-full">
+                Precisión Compleja Exacta
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 lg:p-6">
+
+        <!-- Panel Izquierdo: Configuración de Qubits / Estados -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- Generador de Producto Tensorial -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col gap-4">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-purple-400"></i> Configuración del Estado Multiqubit
+                </h2>
+
+                <!-- Selección del Estado A -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-cyan-400">Estado |Ψ_A⟩ (Qubit 1):</label>
+                        <select id="preset-A" onchange="updateCalculations()" class="bg-slate-900 border border-slate-700 text-xs rounded px-2 py-1 text-slate-200 font-mono">
+                            <option value="0">|0⟩</option>
+                            <option value="1">|1⟩</option>
+                            <option value="plus" selected>|+⟩ = (|0⟩+|1⟩)/√2</option>
+                            <option value="minus">|-⟩ = (|0⟩-|1⟩)/√2</option>
+                            <option value="i">|i⟩ = (|0⟩+i|1⟩)/√2</option>
+                            <option value="minus_i">|-i⟩ = (|0⟩-i|1⟩)/√2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Selección del Estado B -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-emerald-400">Estado |Ψ_B⟩ (Qubit 2):</label>
+                        <select id="preset-B" onchange="updateCalculations()" class="bg-slate-900 border border-slate-700 text-xs rounded px-2 py-1 text-slate-200 font-mono">
+                            <option value="0">|0⟩</option>
+                            <option value="1" selected>|1⟩</option>
+                            <option value="plus">|+⟩ = (|0⟩+|1⟩)/√2</option>
+                            <option value="minus">|-⟩ = (|0⟩-|1⟩)/√2</option>
+                            <option value="i">|i⟩ = (|0⟩+i|1⟩)/√2</option>
+                            <option value="minus_i">|-i⟩ = (|0⟩-i|1⟩)/√2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Selección del Estado C (COMPLETA CON TODOS LOS ESTADOS) -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-amber-400">Estado |Ψ_C⟩ (Qubit 3 - Opcional):</label>
+                        <select id="preset-C" onchange="updateCalculations()" class="bg-slate-900 border border-slate-700 text-xs rounded px-2 py-1 text-slate-200 font-mono">
+                            <option value="none" selected>Ninguno (Sistema 2 Qubits)</option>
+                            <option value="0">|0⟩</option>
+                            <option value="1">|1⟩</option>
+                            <option value="plus">|+⟩ = (|0⟩+|1⟩)/√2</option>
+                            <option value="minus">|-⟩ = (|0⟩-|1⟩)/√2</option>
+                            <option value="i">|i⟩ = (|0⟩+i|1⟩)/√2</option>
+                            <option value="minus_i">|-i⟩ = (|0⟩-i|1⟩)/√2</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Selección de Operaciones -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col gap-3">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-cyan-400"></i> Operación a Inspeccionar
+                </h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setOperation('tensor')" id="btn-tensor" class="py-2 px-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-lg transition text-left flex items-center gap-2">
+                        <i class="fa-solid fa-xmark text-sm"></i> Producto Tensorial (⊗)
+                    </button>
+                    <button onclick="setOperation('braket')" id="btn-braket" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg transition text-left flex items-center gap-2">
+                        <i class="fa-solid fa-brackets-curly text-sm"></i> Bra-Ket ⟨A|B⟩
+                    </button>
+                    <button onclick="setOperation('ketbra')" id="btn-ketbra" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg transition text-left flex items-center gap-2">
+                        <i class="fa-solid fa-table-cells text-sm"></i> Ket-Bra |A⟩⟨B|
+                    </button>
+                    <button onclick="setOperation('density')" id="btn-density" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg transition text-left flex items-center gap-2">
+                        <i class="fa-solid fa-atom text-sm"></i> Matriz Densidad (ρ)
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Panel Derecho: Desarrollo Matemático -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- Caja de Resultados Matemáticos -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl flex-1 flex flex-col gap-4">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2" id="op-title">
+                        <i class="fa-solid fa-square-root-variable text-emerald-400"></i> Producto Tensorial Paso a Paso
+                    </h2>
+                    <span class="text-xs font-mono text-slate-400" id="op-dim">Dimensión: 2¹ × 2¹ = 4</span>
+                </div>
+
+                <!-- Notación de Estados Individuales -->
+                <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 math-scroll">
+                    <span class="text-xs font-semibold text-slate-400 block mb-1">Vectores Seleccionados (Ket & Bra):</span>
+                    <div id="vector-inputs-math" class="text-sm"></div>
+                </div>
+
+                <!-- Desarrollo del Cálculo -->
+                <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 math-scroll flex-1 flex flex-col justify-center">
+                    <span class="text-xs font-semibold text-slate-400 block mb-2">Paso a Paso Algebraico:</span>
+                    <div id="step-by-step-math" class="text-sm"></div>
+                </div>
+
+                <!-- Resultado Final Matricial/Vectorial -->
+                <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 math-scroll">
+                    <span class="text-xs font-semibold text-emerald-400 block mb-2">Resultado Final:</span>
+                    <div id="final-result-math" class="text-base text-cyan-300"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        let currentOp = 'tensor';
+
+        const BASE_STATES = {
+            '0': [{r: 1, i: 0}, {r: 0, i: 0}],
+            '1': [{r: 0, i: 0}, {r: 1, i: 0}],
+            'plus': [{r: 1/Math.SQRT2, i: 0}, {r: 1/Math.SQRT2, i: 0}],
+            'minus': [{r: 1/Math.SQRT2, i: 0}, {r: -1/Math.SQRT2, i: 0}],
+            'i': [{r: 1/Math.SQRT2, i: 0}, {r: 0, i: 1/Math.SQRT2}],
+            'minus_i': [{r: 1/Math.SQRT2, i: 0}, {r: 0, i: -1/Math.SQRT2}]
+        };
+
+        const STATE_LABELS = {
+            '0': '|0\\rangle',
+            '1': '|1\\rangle',
+            'plus': '|+\\rangle',
+            'minus': '|-\\rangle',
+            'i': '|i\\rangle',
+            'minus_i': '|-i\\rangle'
+        };
+
+        function formatComplex(c) {
+            const re = c.r;
+            const im = c.i;
+            if (Math.abs(re) < 1e-6 && Math.abs(im) < 1e-6) return "0";
+            
+            let res = "";
+            let showRe = Math.abs(re) >= 1e-6;
+            let showIm = Math.abs(im) >= 1e-6;
+
+            if (showRe) {
+                res += re.toFixed(3).replace(/\.?0+$/, "");
+            }
+            if (showIm) {
+                const sign = im > 0 ? (showRe ? " + " : "") : " - ";
+                const absIm = Math.abs(im);
+                const imStr = Math.abs(absIm - 1) < 1e-6 ? "i" : `${absIm.toFixed(3).replace(/\.?0+$/, "")}i`;
+                res += sign + imStr;
+            }
+            return res;
+        }
+
+        function getKetTex(vec) {
+            let str = "\\begin{pmatrix}";
+            str += vec.map(c => formatComplex(c)).join(" \\\\ ");
+            str += "\\end{pmatrix}";
+            return str;
+        }
+
+        function getBraTex(vec) {
+            let conj = vec.map(c => ({r: c.r, i: -c.i}));
+            let str = "\\begin{pmatrix}";
+            str += conj.map(c => formatComplex(c)).join(" & ");
+            str += "\\end{pmatrix}";
+            return str;
+        }
+
+        function tensorProduct(v1, v2) {
+            let res = [];
+            for (let i = 0; i < v1.length; i++) {
+                for (let j = 0; j < v2.length; j++) {
+                    let r = v1[i].r * v2[j].r - v1[i].i * v2[j].i;
+                    let im = v1[i].r * v2[j].i + v1[i].i * v2[j].r;
+                    res.push({r: r, i: im});
+                }
+            }
+            return res;
+        }
+
+        function setOperation(op) {
+            currentOp = op;
+            ['tensor', 'braket', 'ketbra', 'density'].forEach(o => {
+                const btn = document.getElementById(`btn-${o}`);
+                if (o === op) {
+                    btn.className = "py-2 px-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-lg transition text-left flex items-center gap-2";
+                } else {
+                    btn.className = "py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg transition text-left flex items-center gap-2";
+                }
+            });
+            updateCalculations();
+        }
+
+        function updateCalculations() {
+            const keyA = document.getElementById('preset-A').value;
+            const keyB = document.getElementById('preset-B').value;
+            const keyC = document.getElementById('preset-C').value;
+
+            const vecA = BASE_STATES[keyA];
+            const vecB = BASE_STATES[keyB];
+            const hasC = keyC !== 'none';
+            const vecC = hasC ? BASE_STATES[keyC] : null;
+
+            let inputsTex = `|\\psi_A\\rangle = ${STATE_LABELS[keyA]} = ${getKetTex(vecA)}, \\quad |\\psi_B\\rangle = ${STATE_LABELS[keyB]} = ${getKetTex(vecB)}`;
+            if (hasC) {
+                inputsTex += `, \\quad |\\psi_C\\rangle = ${STATE_LABELS[keyC]} = ${getKetTex(vecC)}`;
+            }
+
+            document.getElementById('vector-inputs-math').innerHTML = `\\[ ${inputsTex} \\]`;
+
+            if (currentOp === 'tensor') {
+                calculateTensor(vecA, vecB, vecC, keyA, keyB, keyC);
+            } else if (currentOp === 'braket') {
+                calculateBraKet(vecA, vecB, keyA, keyB);
+            } else if (currentOp === 'ketbra') {
+                calculateKetBra(vecA, vecB, keyA, keyB);
+            } else if (currentOp === 'density') {
+                calculateDensity(vecA, vecB, vecC, keyA, keyB, keyC);
+            }
+
+            MathJax.typesetPromise();
+        }
+
+        function calculateTensor(vA, vB, vC, kA, kB, kC) {
+            document.getElementById('op-title').innerHTML = `<i class="fa-solid fa-xmark text-purple-400"></i> Producto Tensorial Paso a Paso`;
+            
+            let resAB = tensorProduct(vA, vB);
+            let finalVec = vC ? tensorProduct(resAB, vC) : resAB;
+            let dim = finalVec.length;
+
+            document.getElementById('op-dim').innerText = `Dimensión Resultante: 2^${vC ? 3 : 2} = ${dim}`;
+
+            let stepTex = `|\\Psi\\rangle = ${STATE_LABELS[kA]} \\otimes ${STATE_LABELS[kB]}`;
+            if (vC) stepTex += ` \\otimes ${STATE_LABELS[kC]}`;
+
+            stepTex += ` = ${getKetTex(vA)} \\otimes ${getKetTex(vB)}`;
+            if (vC) stepTex += ` \\otimes ${getKetTex(vC)}`;
+
+            document.getElementById('step-by-step-math').innerHTML = `\\[ ${stepTex} \\]`;
+
+            let resultTex = `|\\Psi\\rangle = ${getKetTex(finalVec)}`;
+            document.getElementById('final-result-math').innerHTML = `\\[ ${resultTex} \\]`;
+        }
+
+        function calculateBraKet(vA, vB, kA, kB) {
+            document.getElementById('op-title').innerHTML = `<i class="fa-solid fa-brackets-curly text-cyan-400"></i> Producto Escalar / Amplitud (Bra-Ket)`;
+            document.getElementById('op-dim').innerText = `Resultado: Escalar Complejo (c ∈ ℂ)`;
+
+            let dot = {r: 0, i: 0};
+            for (let i = 0; i < vA.length; i++) {
+                let conjA = {r: vA[i].r, i: -vA[i].i};
+                dot.r += conjA.r * vB[i].r - conjA.i * vB[i].i;
+                dot.i += conjA.r * vB[i].i + conjA.i * vB[i].r;
+            }
+
+            let prob = dot.r * dot.r + dot.i * dot.i;
+
+            let stepTex = `\\langle \\psi_A | \\psi_B \\rangle = ${getBraTex(vA)} ${getKetTex(vB)}`;
+            document.getElementById('step-by-step-math').innerHTML = `\\[ ${stepTex} \\]`;
+
+            let resTex = `\\langle \\psi_A | \\psi_B \\rangle = ${formatComplex(dot)}, \\quad P = |\\langle \\psi_A | \\psi_B \\rangle|^2 = ${prob.toFixed(3)}`;
+            document.getElementById('final-result-math').innerHTML = `\\[ ${resTex} \\]`;
+        }
+
+        function calculateKetBra(vA, vB, kA, kB) {
+            document.getElementById('op-title').innerHTML = `<i class="fa-solid fa-table-cells text-emerald-400"></i> Producto Exterior / Operador (Ket-Bra)`;
+            document.getElementById('op-dim').innerText = `Dimensión: Matriz 2 × 2`;
+
+            let stepTex = `|\\psi_A\\rangle \\langle \\psi_B| = ${getKetTex(vA)} ${getBraTex(vB)}`;
+            document.getElementById('step-by-step-math').innerHTML = `\\[ ${stepTex} \\]`;
+
+            let matrix = [];
+            for (let i = 0; i < vA.length; i++) {
+                let row = [];
+                for (let j = 0; j < vB.length; j++) {
+                    let conjB = {r: vB[j].r, i: -vB[j].i};
+                    let r = vA[i].r * conjB.r - vA[i].i * conjB.i;
+                    let im = vA[i].r * conjB.i + vA[i].i * conjB.r;
+                    row.push(formatComplex({r: r, i: im}));
+                }
+                matrix.push(row.join(" & "));
+            }
+
+            let resTex = `|\\psi_A\\rangle \\langle \\psi_B| = \\begin{pmatrix} ${matrix.join(" \\\\ ")} \\end{pmatrix}`;
+            document.getElementById('final-result-math').innerHTML = `\\[ ${resTex} \\]`;
+        }
+
+        function calculateDensity(vA, vB, vC, kA, kB, kC) {
+            document.getElementById('op-title').innerHTML = `<i class="fa-solid fa-atom text-amber-400"></i> Matriz de Densidad Global (ρ = |Ψ⟩⟨Ψ|)`;
+
+            let resAB = tensorProduct(vA, vB);
+            let psiVec = vC ? tensorProduct(resAB, vC) : resAB;
+            let dim = psiVec.length;
+
+            document.getElementById('op-dim').innerText = `Dimensión Matriz: ${dim} × ${dim} | Tr(ρ) = 1`;
+
+            let stepTex = `\\rho = |\\Psi\\rangle \\langle \\Psi| = ${getKetTex(psiVec)} ${getBraTex(psiVec)}`;
+            document.getElementById('step-by-step-math').innerHTML = `\\[ ${stepTex} \\]`;
+
+            let matrix = [];
+            for (let i = 0; i < psiVec.length; i++) {
+                let row = [];
+                for (let j = 0; j < psiVec.length; j++) {
+                    let conj = {r: psiVec[j].r, i: -psiVec[j].i};
+                    let r = psiVec[i].r * conj.r - psiVec[i].i * conj.i;
+                    let im = psiVec[i].r * conj.i + psiVec[i].i * conj.r;
+                    row.push(formatComplex({r: r, i: im}));
+                }
+                matrix.push(row.join(" & "));
+            }
+
+            let resTex = `\\rho = \\begin{pmatrix} ${matrix.join(" \\\\ ")} \\end{pmatrix}`;
+            document.getElementById('final-result-math').innerHTML = `\\[ ${resTex} \\]`;
+        }
+
+        window.onload = function() {
+            updateCalculations();
+        };
+    </script>
+</body>
+</html>
